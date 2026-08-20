@@ -4,7 +4,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 
 # BASE_URL = "https://liaoxuefeng.com/books/python/introduction/index.html"
-FILE_PATH = Path(__file__).parent / ".." / 'date' 
+FILE_PATH = Path(__file__).parent / ".." / 'date'
 
 def photo_type (ty):
     dic = {
@@ -52,3 +52,20 @@ def grab(url) :
     test_html.write_text(html ,encoding="UTF-8")
 
     req.close()
+    
+def orin (base):
+    on_re = requests.get(base)
+    on_beau = BeautifulSoup(on_re.text,'lxml')
+    meta = on_beau.find("meta", {"http-equiv": "refresh"})
+    re_str = r"URL\s*=\s*'(.*)'"
+    if meta :
+        on_url = meta['content']
+        re_sear = re.search(re_str,on_url)
+        re_url = re_sear.group(1)
+        ul = urljoin(base, re_url)
+        print(ul)
+        grab(ul)
+        
+    else:
+        grab(base)
+        
