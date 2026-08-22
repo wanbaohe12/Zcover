@@ -5,10 +5,12 @@ from urllib.parse import urljoin
 class grab (object):
     def __init__(self, base, path, name):
         self.base = base
-        self.path = path
         self.name = name
         if isinstance(self.name, int):
             self.name = str(self.name)
+        
+        self.path = path
+        self.folder = self.path / self.name
         
     def orin(self):
         on_re = requests.get(self.base)
@@ -33,9 +35,15 @@ class grab (object):
         req.encoding = encode
         
         beau = BeautifulSoup(req.text,'lxml')
-        self.link = beau.find('head').find_all('link')
-        self.title = beau.find_all('h1')
+        self.link = beau.find_all('link', rel="stylesheet")
+        self.title = beau.find('h1').parent
         self.text = beau.find('p').parent
+        self.father = beau.find('div',id="gsi-content")
+        
+        if not self.father == None:
+            self.father.clear()
+            self.father.append(self.title)
+            self.father.append(self.text)
         
         req.close()
         
@@ -51,6 +59,9 @@ class grab (object):
             
         all_img = text.find_all('img')
         
+        img_folder = self.folder / "img"
+        img_folder.mkdir(parents=True, exist_ok=True)
+        
         md5 = hashlib.md5()
         
         for img in all_img :
@@ -58,7 +69,7 @@ class grab (object):
             photo_beau = requests.get(img_url)
             photo = photo_beau.content 
 
-            md5.update(img['src'].encode('UTF-8'))
+            md5.update(img['src'].encode('UTF-8'))    #md5中的对象由循环的次数的增加而累加
             photo_hash = md5.hexdigest()
             head = photo_beau.headers['Content-Type']
             dic = {
@@ -69,47 +80,52 @@ class grab (object):
             }
             vlo = dic.get(head,".txt")
             photo_name = photo_hash + vlo
-            pt_path = self.path / photo_name
+            pt_path = img_folder / photo_name
             pt_path.write_bytes(photo)
             img["src"] = pt_path
                 
     def css(self,url=None):
-        if url == None :
+        if not url == None :
+            req = requests.get(url)
+            beau = BeautifulSoup(req.text,'lxml')
+            req.close()
+            all_link = beau.find_all('link', rel="stylesheet")
+            
+        else:
             url = self.base
+            all_link = self.link
         
-        req = requests.get(url)
-        beau = BeautifulSoup(req.text,'lxml')
-        req.close()
-        
-        all_link = beau.find_all("link", rel="stylesheet")
         md5 = hashlib.md5()
-        n = 0
+        
+        css_folder = self.folder / "css"
+        css_folder.mkdir(parents=True, exist_ok=True)
+        
         for link in all_link :
             css_url = urljoin(url, link["href"])
             css = requests.get(css_url)
             css_text = css.text
             
             md5.update(css_url.encode('UTF-8'))
-            css_hash = md5.hexdigest()
+            css_hash = md5.hexdigest() 
             css_name = css_hash + ".css"
-            css_path = self.path / css_name
-            css_path.write_text(css_text)
+            css_path = css_folder / css_name
+            css_path.write_text(css_text, encoding = "UTF-8")
             
-            self.link[n]["href"] = css_path
-            n += 1
+            link["href"] = css_path
     
     def save(self):
         link = ""
-        title = ""
+        
         for li in self.link :
             link += li.prettify()
-            
-        for ti in self.title :
-            title += ti.prettify()
         
-        html_text = f"<head>{link}</head>\n{title}\n{self.text}"
+        if self.father == None :
+            html_text = f"<head>{link}</head>\n{self.title}\n{self.text}"
+        else :
+            html_text = f"<head>{link}</head>\n{self.father}"
+        
+        self.folder.mkdir(parents=True, exist_ok=True)
+        
         html_name = self.name + '.html'
-        
-        self.path.mkdir(parents=True, exist_ok=True)
-        html = self.path / html_name
+        html = self.folder / html_name
         html.write_text(html_text, encoding ="UTF-8")
