@@ -1,10 +1,11 @@
 import requests, chardet, re, hashlib
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
+from trafilatura import extract
 
 class grab (object):
     def __init__(self, base, path, name):
-        self.base = base
+        self.base_url = base
         self.name = name
         if isinstance(self.name, int):
             self.name = str(self.name)
@@ -13,7 +14,7 @@ class grab (object):
         self.folder = self.path / self.name
         
     def orin(self):
-        on_re = requests.get(self.base)
+        on_re = requests.get(self.base_url)
         on_beau = BeautifulSoup(on_re.text, 'lxml')
         meta = on_beau.find("meta", {"http-equiv": "refresh"})
         re_str = r"URL\s*=\s*'(.*)'"
@@ -25,25 +26,20 @@ class grab (object):
             self.base =ul
             
         else:
-            return self.base
+            return self.base_url
         
     def html(self, url=None):
         if url == None :
-            url = self.base
+            url = self.base_url
         req = requests.get(url)
         encode = chardet.detect(req.content)['encoding']
         req.encoding = encode
         
-        beau = BeautifulSoup(req.text,'lxml')
-        self.link = beau.find_all('link', rel="stylesheet")
-        self.title = beau.find('h1').parent
-        self.text = beau.find('p').parent
-        self.father = beau.find('div',id="gsi-content")
-        
-        if not self.father == None:
-            self.father.clear()
-            self.father.append(self.title)
-            self.father.append(self.text)
+        self.link = None
+        self.java = None
+        self.beau = BeautifulSoup(req.text,'lxml')
+        self.body = self.beau.find('body')
+        self.text = extract(req.text, output_format='html', with_metadata=False, include_images=True, url=url)
         
         req.close()
         
@@ -52,12 +48,19 @@ class grab (object):
             req = requests.get(url)
             beau = BeautifulSoup(req.text, 'lxml')
             req.close()
-            text = beau.find('p').parent
+            body = beau.find('body')
         else :
-            text = self.text
-            url = self.base
+            body = self.body
+            url = self.base_url
             
-        all_img = text.find_all('img')
+        dic = {
+            "image/jpeg":".jpg",
+            "image/png":".png",
+            "image/gif":".gif",
+            "image/webp":".webp"
+        }
+        
+        all_img = body.find_all('img')
         
         img_folder = self.folder / "img"
         img_folder.mkdir(parents=True, exist_ok=True)
@@ -66,25 +69,22 @@ class grab (object):
         
         for img in all_img :
             img_url = urljoin(url, img['src'])
-            photo_beau = requests.get(img_url)
-            photo = photo_beau.content 
+            photo = requests.get(img_url)
 
-            md5.update(img['src'].encode('UTF-8'))    #md5中的对象由循环的次数的增加而累加
+            md5.update(img_url.encode("UTF-8"))
             photo_hash = md5.hexdigest()
-            head = photo_beau.headers['Content-Type']
-            dic = {
-                "image/jpeg":".jpg",
-                "image/png":".png",
-                "image/gif":".gif",
-                "image/webp":".webp"
-            }
-            vlo = dic.get(head,".txt")
+            head = photo.headers['Content-Type']
+            
+            vlo = dic.get(head)
+            if vlo == None:
+                continue
             photo_name = photo_hash + vlo
             pt_path = img_folder / photo_name
-            pt_path.write_bytes(photo)
+            pt_path.write_bytes(photo.content)
             img["src"] = pt_path
-                
+            
     def css(self,url=None):
+        self.link = self.beau.find_all('link', rel="stylesheet")
         if not url == None :
             req = requests.get(url)
             beau = BeautifulSoup(req.text,'lxml')
@@ -92,7 +92,7 @@ class grab (object):
             all_link = beau.find_all('link', rel="stylesheet")
             
         else:
-            url = self.base
+            url = self.base_url
             all_link = self.link
         
         md5 = hashlib.md5()
@@ -103,26 +103,56 @@ class grab (object):
         for link in all_link :
             css_url = urljoin(url, link["href"])
             css = requests.get(css_url)
-            css_text = css.text
             
-            md5.update(css_url.encode('UTF-8'))
+            md5.update(css_url.encode("utf-8"))
             css_hash = md5.hexdigest() 
             css_name = css_hash + ".css"
             css_path = css_folder / css_name
-            css_path.write_text(css_text, encoding = "UTF-8")
+            css_path.write_text(css.text, encoding = "UTF-8")
             
             link["href"] = css_path
-    
+            
+    def js (self, url=None):
+        self.java = self.beau.find_all('script', src=re.compile(r'.*'))
+        if not url == None:
+            req = requests.get(url)
+            beau = BeautifulSoup(req, 'lxml')
+            req.close()
+            all_js = beau.find_all('script', src=re.compile(r'.*'))   
+        else :
+            url = self.base_url
+            all_js = self.java
+        
+        js_folder = self.folder / 'javascript'
+        js_folder.mkdir(parents=True, exist_ok=True)
+        
+        md5 = hashlib.md5()
+        
+        for js in all_js :
+            js_url = urljoin(url, js['src'])
+            js_req = requests.get(js_url)
+            
+            md5.update(js_url.encode("UTF-8"))
+            js_hash = md5.hexdigest()
+            js_name = js_hash + ".js"
+            js_path = js_folder / js_name
+            js_path.write_text(js_req.text, encoding = "UTF-8")
+            
+            js["src"] = js_path
+        
+            
     def save(self):
         link = ""
+        java = ""
         
-        for li in self.link :
-            link += li.prettify()
+        if  self.link != None :
+            for li in self.link :
+                link += li.prettify()
+        if self.java != None :
+            for js in self.java :
+                java += js.prettify()
         
-        if self.father == None :
-            html_text = f"<head>{link}</head>\n{self.title}\n{self.text}"
-        else :
-            html_text = f"<head>{link}</head>\n{self.father}"
+        html_text = f"<head>\n{link}{java}</head>\n{self.text}"
         
         self.folder.mkdir(parents=True, exist_ok=True)
         

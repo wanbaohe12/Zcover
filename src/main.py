@@ -10,14 +10,15 @@ num = count(0)
 if __name__ == '__main__' :
     
     parser = argparse.ArgumentParser()
-    parser.add_argument('url')
+    parser.add_argument('--url', '-u', required=True)
     parser.add_argument('--path', '-p', default=FILE_PATH)
-    parser.add_argument('-n', '--name', default=next(num))
+    parser.add_argument('--name', '-n', default=next(num))
     args = parser.parse_args()
     
     gr = grab(args.url, args.path, args.name)
     gr.orin()
     gr.html()
     gr.img()
-    gr.css()
+    # gr.css()
+    # gr.js()
     gr.save()
