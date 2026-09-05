@@ -1,0 +1,81 @@
+/* 代码语法高亮配色。
+ *
+ * 颜色不再写在本文里，而是由 base.css 按主题提供 --zc-hl-* 变量
+ * （浅色/黑夜三套主题块各给一份），所以这里只需写一份规则。
+ *
+ * 色板取 VS Code Dark+/Light+ 的经典语义色，观感贴近主流编辑器：
+ *   声明关键字 → 蓝       控制流关键字 → 紫     字符串 → 橙/红
+ *   注释 → 绿             数字 → 黄绿/绿        函数/命令 → 黄/棕
+ *   HTML 标签 → 蓝/暗红   HTML 属性 → 亮蓝/红
+ * 运算符沿用代码正文颜色，编辑器通常不会单独给它上色；注释不加斜体。
+ * 选择器同时兼容外部 highlight.js 输出的 .hljs-* 类名。
+ */
+
+.zc-doc pre code,
+.zc-doc .hljs {
+  color: var(--zc-code-text);
+}
+
+/* 声明/存储关键字（const let def class import 等） */
+.zc-doc .zc-token-keyword,
+.zc-doc .hljs-keyword,
+.zc-doc .hljs-doctag,
+.zc-doc .hljs-name,
+.zc-doc .hljs-selector-tag {
+  color: var(--zc-hl-keyword);
+}
+
+/* 控制流关键字（if for return try 等） */
+.zc-doc .zc-token-control {
+  color: var(--zc-hl-control);
+}
+
+.zc-doc .zc-token-string,
+.zc-doc .hljs-string,
+.zc-doc .hljs-regexp,
+.zc-doc .hljs-template-tag {
+  color: var(--zc-hl-string);
+}
+
+.zc-doc .zc-token-comment,
+.zc-doc .hljs-comment {
+  color: var(--zc-hl-comment);
+}
+
+.zc-doc .zc-token-number,
+.zc-doc .hljs-number,
+.zc-doc .hljs-literal {
+  color: var(--zc-hl-number);
+}
+
+/* 函数调用、函数名、内置命令 */
+.zc-doc .zc-token-function,
+.zc-doc .hljs-title,
+.zc-doc .hljs-section,
+.zc-doc .hljs-built_in {
+  color: var(--zc-hl-function);
+}
+
+/* 运算符保持代码正文颜色（VS Code 不单独给运算符上色） */
+.zc-doc .zc-token-operator,
+.zc-doc .hljs-operator,
+.zc-doc .hljs-variable,
+.zc-doc .hljs-symbol {
+  color: var(--zc-hl-operator, var(--zc-code-text));
+}
+
+.zc-doc .zc-token-tag,
+.zc-doc .hljs-tag {
+  color: var(--zc-hl-tag);
+}
+
+.zc-doc .zc-token-attr,
+.zc-doc .hljs-attr,
+.zc-doc .hljs-attribute {
+  color: var(--zc-hl-attr);
+}
+
+.zc-doc .zc-token-punctuation,
+.zc-doc .hljs-punctuation {
+  color: var(--zc-hl-punct);
+}

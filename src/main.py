@@ -3,7 +3,7 @@ from grab import grab
 from pathlib import Path
 from itertools import count
 
-FILE_PATH = Path(__file__).parent / ".." / 'date'
+FILE_PATH = Path(__file__).parent / ".." 
 
 num = count(0)
 

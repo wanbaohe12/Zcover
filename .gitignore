@@ -2,3 +2,5 @@ date/
 test.py
 __pycache__/
 Lit Tip.md
+.superpowers/
+tutorial.html

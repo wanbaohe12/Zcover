@@ -1,0 +1,304 @@
+:root {
+  color-scheme: light dark;
+}
+
+.zc-doc {
+  --zc-bg: #fbfbfc;
+  --zc-surface: #ffffff;
+  --zc-surface-soft: #f6f8fa;
+  --zc-text: #1f2328;
+  --zc-muted: #59636e;
+  --zc-border: #d8dee4;
+  --zc-accent: #0969da;
+  --zc-accent-soft: #ddf4ff;
+  --zc-link-hover: #0550ae;
+  --zc-code-bg: #f6f8fa;
+  --zc-code-text: #24292f;
+  --zc-hl-keyword: #0000ff;
+  --zc-hl-control: #af00db;
+  --zc-hl-string: #a31515;
+  --zc-hl-comment: #008000;
+  --zc-hl-number: #098658;
+  --zc-hl-function: #795e26;
+  --zc-hl-tag: #800000;
+  --zc-hl-attr: #e50000;
+  --zc-hl-punct: #800000;
+  --zc-mark-bg: #fff8c5;
+  --zc-danger: #cf222e;
+  --zc-shadow: 0 18px 45px rgba(31, 35, 40, 0.08);
+  --zc-content-width: 820px;
+  --zc-toc-width: 268px;
+  --zc-radius: 8px;
+  --zc-font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --zc-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+
+  min-height: 100%;
+  margin: 0;
+  background: var(--zc-bg);
+  color: var(--zc-text);
+  font-family: var(--zc-font-sans);
+  font-size: 17px;
+  line-height: 1.72;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+.zc-doc[data-theme="dark"] {
+  --zc-bg: #0f1419;
+  --zc-surface: #151b23;
+  --zc-surface-soft: #1f2630;
+  --zc-text: #e6edf3;
+  --zc-muted: #9ba7b4;
+  --zc-border: #303947;
+  --zc-accent: #6cb6ff;
+  --zc-accent-soft: #102a43;
+  --zc-link-hover: #9dc9ff;
+  --zc-code-bg: #0b1117;
+  --zc-code-text: #d7e2ee;
+  --zc-hl-keyword: #569cd6;
+  --zc-hl-control: #c586c0;
+  --zc-hl-string: #ce9178;
+  --zc-hl-comment: #6a9955;
+  --zc-hl-number: #b5cea8;
+  --zc-hl-function: #dcdcaa;
+  --zc-hl-tag: #569cd6;
+  --zc-hl-attr: #9cdcfe;
+  --zc-hl-punct: #808080;
+  --zc-mark-bg: #473f16;
+  --zc-danger: #f85149;
+  --zc-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  .zc-doc:not([data-theme="light"]) {
+    --zc-bg: #0f1419;
+    --zc-surface: #151b23;
+    --zc-surface-soft: #1f2630;
+    --zc-text: #e6edf3;
+    --zc-muted: #9ba7b4;
+    --zc-border: #303947;
+    --zc-accent: #6cb6ff;
+    --zc-accent-soft: #102a43;
+    --zc-link-hover: #9dc9ff;
+    --zc-code-bg: #0b1117;
+    --zc-code-text: #d7e2ee;
+    --zc-hl-keyword: #569cd6;
+    --zc-hl-control: #c586c0;
+    --zc-hl-string: #ce9178;
+    --zc-hl-comment: #6a9955;
+    --zc-hl-number: #b5cea8;
+    --zc-hl-function: #dcdcaa;
+    --zc-hl-tag: #569cd6;
+    --zc-hl-attr: #9cdcfe;
+    --zc-hl-punct: #808080;
+    --zc-mark-bg: #473f16;
+    --zc-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  }
+}
+
+.zc-doc *,
+.zc-doc *::before,
+.zc-doc *::after {
+  box-sizing: border-box;
+}
+
+.zc-doc__layout {
+  /* 默认没有目录时正文独占居中单栏；存在 .zc-doc__toc 时用 :has 切成左目录右正文 */
+  display: grid;
+  grid-template-columns: minmax(0, var(--zc-content-width));
+  grid-template-areas: "content";
+  justify-content: center;
+  gap: 40px;
+  width: min(100% - 48px, 1160px);
+  margin: 0 auto;
+  padding: 56px 0 72px;
+}
+
+.zc-doc__layout:has(.zc-doc__toc:not([hidden])) {
+  grid-template-columns: var(--zc-toc-width) minmax(0, var(--zc-content-width));
+  grid-template-areas: "toc content";
+}
+
+.zc-doc__content {
+  grid-area: content;
+  min-width: 0;
+  background: var(--zc-surface);
+  border: 1px solid var(--zc-border);
+  border-radius: var(--zc-radius);
+  box-shadow: var(--zc-shadow);
+  padding: 48px 56px;
+}
+
+.zc-doc__toc {
+  grid-area: toc;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100vh - 48px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-right: 1px solid var(--zc-border);
+  padding: 6px 20px 4px 0;
+  color: var(--zc-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.zc-doc__toc-label {
+  padding: 2px 8px 14px;
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--zc-muted);
+}
+
+/* 手动写的目录也不会出现浏览器默认蓝下划线 */
+.zc-doc__toc a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 抽屉开关按钮与遮罩：桌面端目录常驻左栏，两者都隐藏；窄屏才由 responsive.css 显示 */
+.zc-toc-open-btn,
+.zc-toc-backdrop {
+  display: none;
+}
+
+/* 一行 = 标题链接 + 右侧展开箭头 */
+.zc-toc__row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.zc-toc__caret {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--zc-muted);
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.zc-toc__caret:hover,
+.zc-toc__caret:focus-visible {
+  color: var(--zc-accent);
+  background-color: var(--zc-surface-soft);
+}
+
+.zc-toc__caret:focus-visible {
+  outline: 2px solid var(--zc-accent);
+  outline-offset: 1px;
+}
+
+.zc-toc__caret svg {
+  transition: transform 0.18s ease;
+}
+
+/* 展开后箭头顺时针转 90°，变成向下 */
+.zc-toc__group--open > .zc-toc__row .zc-toc__caret svg {
+  transform: rotate(90deg);
+}
+
+.zc-toc__link {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 3px 6px;
+  border-radius: 6px;
+  color: var(--zc-muted);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.zc-toc__link:hover,
+.zc-toc__link:focus-visible {
+  color: var(--zc-accent);
+  background-color: var(--zc-surface-soft);
+}
+
+.zc-toc__link:focus-visible {
+  outline: 2px solid var(--zc-accent);
+  outline-offset: 1px;
+}
+
+/* 顶级章节：更大一号、带标题感 */
+.zc-toc__link--top {
+  font-size: 1.05em;
+  font-weight: 680;
+  color: var(--zc-text);
+  letter-spacing: 0.005em;
+}
+
+.zc-toc__link--top:hover {
+  color: var(--zc-accent);
+}
+
+/* 子目录：缩进 + 一条细虚线树线，展开时显示层级 */
+.zc-toc__children {
+  margin: 1px 0 3px 8px;
+  padding-left: 7px;
+  border-left: 1px dashed var(--zc-border);
+}
+
+.zc-toc__children .zc-toc__caret {
+  width: 26px;
+  height: 26px;
+}
+
+.zc-toc__link--sub {
+  font-size: 0.93em;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+
+.zc-reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 3px;
+  pointer-events: none;
+}
+
+.zc-reading-progress__bar {
+  width: 0%;
+  height: 100%;
+  background: var(--zc-accent);
+  transition: width 120ms ease-out;
+}
+
+.zc-reader-toolbar {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000;
+  display: flex;
+  gap: 8px;
+}
+
+.zc-reader-toolbar button {
+  min-width: 38px;
+  height: 38px;
+  border: 1px solid var(--zc-border);
+  border-radius: 50%;
+  background: var(--zc-surface);
+  color: var(--zc-text);
+  box-shadow: var(--zc-shadow);
+  cursor: pointer;
+  font: 700 14px/1 var(--zc-font-sans);
+}
+
+.zc-reader-toolbar button:hover,
+.zc-reader-toolbar button:focus {
+  border-color: var(--zc-accent);
+  color: var(--zc-accent);
+}

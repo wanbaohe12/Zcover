@@ -1,0 +1,209 @@
+.zc-doc img,
+.zc-doc video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4em auto;
+  border-radius: var(--zc-radius);
+}
+
+.zc-doc figure {
+  margin: 1.6em 0;
+}
+
+.zc-doc figure img {
+  margin-bottom: 0.65em;
+}
+
+.zc-doc blockquote {
+  margin: 1.35em 0;
+  padding: 0.15em 1.1em;
+  border-left: 4px solid var(--zc-accent);
+  background: var(--zc-accent-soft);
+  color: var(--zc-text);
+  border-radius: 0 var(--zc-radius) var(--zc-radius) 0;
+}
+
+.zc-doc blockquote > :first-child {
+  margin-top: 0.7em;
+}
+
+.zc-doc blockquote > :last-child {
+  margin-bottom: 0.7em;
+}
+
+.zc-doc code,
+.zc-doc kbd,
+.zc-doc samp {
+  font-family: var(--zc-font-mono);
+  font-size: 0.92em;
+}
+
+.zc-doc :not(pre) > code,
+.zc-doc kbd {
+  background: var(--zc-code-bg);
+  border: 1px solid var(--zc-border);
+  border-radius: 5px;
+  color: var(--zc-code-text);
+  padding: 0.12em 0.36em;
+}
+
+.zc-doc pre {
+  position: relative;
+  margin: 1.35em 0;
+  padding: 16px 18px;
+  overflow: auto;
+  background: var(--zc-code-bg);
+  border: 1px solid var(--zc-border);
+  border-radius: var(--zc-radius);
+  color: var(--zc-code-text);
+  font-family: var(--zc-font-mono);
+  font-size: 0.92rem;
+  line-height: 1.62;
+}
+
+.zc-doc .zc-code-block {
+  position: relative;
+  margin: 1.35em 0;
+}
+
+.zc-doc .zc-code-block pre {
+  margin: 0;
+}
+
+.zc-doc .zc-code-label,
+.zc-doc .zc-code-copy {
+  position: absolute;
+  top: 8px;
+  z-index: 1;
+  border: 1px solid var(--zc-border);
+  border-radius: 6px;
+  background: var(--zc-surface);
+  color: var(--zc-muted);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.zc-doc .zc-code-label {
+  left: 8px;
+  padding: 6px 8px;
+  font-family: var(--zc-font-mono);
+}
+
+.zc-doc .zc-code-copy {
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-family: var(--zc-font-sans);
+}
+
+/* 复制图标和成功勾共用同一格，好让它们叠在一起平滑切换 */
+.zc-doc .zc-code-copy svg {
+  grid-area: 1 / 1;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.zc-doc .zc-code-copy:hover,
+.zc-doc .zc-code-copy:focus {
+  color: var(--zc-accent);
+}
+
+/* 勾默认隐藏；复制成功后勾的描边从起点一路画到尾，像从复制图标“变”过去 */
+.zc-doc .zc-code-copy__check {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.zc-doc .zc-code-copy__check path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 0.32s ease 0.04s;
+}
+
+.zc-doc .zc-code-copy.is-copied {
+  color: var(--zc-accent);
+}
+
+.zc-doc .zc-code-copy.is-copied .zc-code-copy__copy {
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.zc-doc .zc-code-copy.is-copied .zc-code-copy__check {
+  opacity: 1;
+  transform: none;
+}
+
+.zc-doc .zc-code-copy.is-copied .zc-code-copy__check path {
+  stroke-dashoffset: 0;
+}
+
+/* 复制失败：图标短暂变红，不做成功变换 */
+.zc-doc .zc-code-copy.is-error {
+  color: var(--zc-danger);
+}
+
+.zc-doc .zc-code-block pre {
+  padding-top: 38px;
+}
+
+.zc-doc pre code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.zc-doc table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.45em 0;
+  overflow: auto;
+  border-spacing: 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+.zc-doc th,
+.zc-doc td {
+  min-width: 120px;
+  padding: 10px 12px;
+  border: 1px solid var(--zc-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.zc-doc th {
+  background: var(--zc-surface-soft);
+  font-weight: 700;
+}
+
+.zc-doc details {
+  margin: 1.25em 0;
+  padding: 12px 16px;
+  border: 1px solid var(--zc-border);
+  border-radius: var(--zc-radius);
+  background: var(--zc-surface-soft);
+}
+
+.zc-doc summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.zc-doc .zc-callout,
+.zc-doc .note,
+.zc-doc .warning,
+.zc-doc .tip {
+  margin: 1.35em 0;
+  padding: 14px 16px;
+  border: 1px solid var(--zc-border);
+  border-left: 4px solid var(--zc-accent);
+  border-radius: var(--zc-radius);
+  background: var(--zc-surface-soft);
+}

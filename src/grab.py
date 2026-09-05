@@ -2,6 +2,7 @@ import requests, chardet, re, hashlib
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
 from trafilatura import extract
+from jinja2 import Environment, FileSystemLoader
 
 class grab (object):
     def __init__(self, base, path, name):
@@ -11,7 +12,7 @@ class grab (object):
             self.name = str(self.name)
         
         self.path = path
-        self.folder = self.path / self.name
+        self.folder = self.path / 'date' / self.name
         
     def orin(self):
         on_re = requests.get(self.base_url)
@@ -38,10 +39,13 @@ class grab (object):
         self.link = None
         self.java = None
         self.beau = BeautifulSoup(req.text,'lxml')
-        self.body = self.beau.find('body')
-        self.text = extract(req.text, output_format='html', with_metadata=False, include_images=True, url=url)
+        self.title = self.beau.find('title')
+        text = extract(req.text, output_format='html', with_metadata=False, include_images=True)
         
         req.close()
+        
+        source = BeautifulSoup(text, 'lxml')
+        self.text = source.find('body')
         
     def img (self, url=None):
         if not url == None :
@@ -50,7 +54,7 @@ class grab (object):
             req.close()
             body = beau.find('body')
         else :
-            body = self.body
+            body = self.text
             url = self.base_url
             
         dic = {
@@ -144,6 +148,8 @@ class grab (object):
     def save(self):
         link = ""
         java = ""
+        content = ""
+        body_li = self.text.contents
         
         if  self.link != None :
             for li in self.link :
@@ -151,11 +157,21 @@ class grab (object):
         if self.java != None :
             for js in self.java :
                 java += js.prettify()
+        if body_li != None :
+            for body in body_li :
+                content += str(body)
         
-        html_text = f"<head>\n{link}{java}</head>\n{self.text}"
+        env = Environment(loader=FileSystemLoader(self.path / "assets" / "html-template"))
+        template = env.get_template("template.html")
+        
+        fill_html = template.render(
+            TITLE = self.title.string,
+            ASSETS_PATH = self.path / 'assets' / 'docs-css' ,
+            CONTENT = self.text
+        )
         
         self.folder.mkdir(parents=True, exist_ok=True)
         
         html_name = self.name + '.html'
         html = self.folder / html_name
-        html.write_text(html_text, encoding ="UTF-8")
+        html.write_text(fill_html, encoding ="UTF-8")
