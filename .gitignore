@@ -1,6 +1,10 @@
+.*
+.*/
 date/
-test.py
+test/
 __pycache__/
 Lit Tip.md
-.superpowers/
+Model/
+logs/
 tutorial.html
+waste/

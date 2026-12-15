@@ -1,8 +1,8 @@
 import requests, chardet, re, hashlib
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
-from trafilatura import extract
-from jinja2 import Environment, FileSystemLoader
+from dispose import LLM_extract
+# from jinja2 import Environment, FileSystemLoader
 
 class grab (object):
     def __init__(self, base, path, name):
@@ -14,6 +14,9 @@ class grab (object):
         self.path = path
         self.folder = self.path / 'date' / self.name
         
+        self.link = None
+        self.java = None
+        
     def orin(self):
         on_re = requests.get(self.base_url)
         on_beau = BeautifulSoup(on_re.text, 'lxml')
@@ -23,32 +26,37 @@ class grab (object):
             on_url = meta['content']
             re_sear = re.search(re_str,on_url)
             re_url = re_sear.group(1)
-            ul = urljoin(self.base, re_url)
-            self.base =ul
+            ul = urljoin(self.base_url, re_url)
+            self.url =ul
+            print("重定向成功")
             
         else:
-            return self.base_url
+            self.url = self.base_url
+            print("无重定向，默认原网址")
         
     def html(self, url=None):
         if url == None :
-            url = self.base_url
+            url = self.url
         req = requests.get(url)
         encode = chardet.detect(req.content)['encoding']
         req.encoding = encode
         
-        self.link = None
-        self.java = None
-        self.beau = BeautifulSoup(req.text,'lxml')
-        self.title = self.beau.find('title')
-        text = extract(req.text, output_format='html', with_metadata=False, include_images=True)
+        # self.beau = BeautifulSoup(req.text,'lxml')
+        # body = self.beau.find('body')
+        # body_str = str(body)
+        self.text = LLM_extract(req.text)        
         
         req.close()
         
-        source = BeautifulSoup(text, 'lxml')
-        self.text = source.find('body')
+        self.folder.mkdir(parents=True, exist_ok=True)
+        
+        html_name = self.name + '.md'
+        html = self.folder / html_name
+        html.write_text(self.text, encoding ="UTF-8")
+        print(f"模型解析完毕，保存在{html}")
         
     def img (self, url=None):
-        if not url == None :
+        if url is not None :
             req = requests.get(url)
             beau = BeautifulSoup(req.text, 'lxml')
             req.close()
@@ -85,11 +93,11 @@ class grab (object):
             photo_name = photo_hash + vlo
             pt_path = img_folder / photo_name
             pt_path.write_bytes(photo.content)
-            img["src"] = pt_path
+            
             
     def css(self,url=None):
         self.link = self.beau.find_all('link', rel="stylesheet")
-        if not url == None :
+        if url is not None :
             req = requests.get(url)
             beau = BeautifulSoup(req.text,'lxml')
             req.close()
@@ -114,7 +122,6 @@ class grab (object):
             css_path = css_folder / css_name
             css_path.write_text(css.text, encoding = "UTF-8")
             
-            link["href"] = css_path
             
     def js (self, url=None):
         self.java = self.beau.find_all('script', src=re.compile(r'.*'))
@@ -141,37 +148,5 @@ class grab (object):
             js_name = js_hash + ".js"
             js_path = js_folder / js_name
             js_path.write_text(js_req.text, encoding = "UTF-8")
-            
-            js["src"] = js_path
         
             
-    def save(self):
-        link = ""
-        java = ""
-        content = ""
-        body_li = self.text.contents
-        
-        if  self.link != None :
-            for li in self.link :
-                link += li.prettify()
-        if self.java != None :
-            for js in self.java :
-                java += js.prettify()
-        if body_li != None :
-            for body in body_li :
-                content += str(body)
-        
-        env = Environment(loader=FileSystemLoader(self.path / "assets" / "html-template"))
-        template = env.get_template("template.html")
-        
-        fill_html = template.render(
-            TITLE = self.title.string,
-            ASSETS_PATH = self.path / 'assets' / 'docs-css' ,
-            CONTENT = self.text
-        )
-        
-        self.folder.mkdir(parents=True, exist_ok=True)
-        
-        html_name = self.name + '.html'
-        html = self.folder / html_name
-        html.write_text(fill_html, encoding ="UTF-8")
