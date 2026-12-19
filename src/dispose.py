@@ -61,7 +61,7 @@ def clean_html(html: str, clean_svg: bool = False, clean_base64: bool = False):
 device = "cuda"
 checkpoint = "jinaai/ReaderLM-v2"
 tokenizer = AutoTokenizer.from_pretrained(checkpoint)
-model = AutoModelForCausalLM.from_pretrained(checkpoint).to(device)
+model = AutoModelForCausalLM.from_pretrained(checkpoint, attn_implementation="kernels-community/flash-attn2").to(device)
 
 def LLM_extract(text, tokenizer=tokenizer, instruction=None, schema=None):
     clean_text = clean_html(text)
